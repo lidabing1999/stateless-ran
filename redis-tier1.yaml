@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: redis-tier1
+spec:
+  selector:
+    matchLabels:
+      app: redis-tier1
+  template:
+    metadata:
+      labels:
+        app: redis-tier1
+    spec:
+      containers:
+      - name: redis
+        image: redis:7.0-alpine
+        # 核心魔法：关闭TCP(port 0)，开启 UDS，赋予 777 最高读写权限
+        command: ["redis-server"]
+        args: ["--unixsocket", "/shared-sock/redis.sock", "--unixsocketperm", "777", "--port", "0"]
+        volumeMounts:
+        - name: sock-dir
+          mountPath: /shared-sock
+      volumes:
+      - name: sock-dir
+        hostPath:
+          # 将宿主机的这个目录映射给 Redis 容器，所有同节点的 RAN UP 也会挂载这里
+          path: /var/run/redis-shared
+          type: DirectoryOrCreate

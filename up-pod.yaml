@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ran-up-instance
+  labels:
+    app: ran-up
+spec:
+  containers:
+  - name: simulator
+    image: ran-up-simulator:v1.1
+    imagePullPolicy: Never # 强制使用我们刚才打的本地镜像！
+    volumeMounts:
+    - name: sock-dir
+      mountPath: /app/redis-sock # 对应 Python 代码里的路径
+  volumes:
+  - name: sock-dir
+    hostPath:
+      path: /var/run/redis-shared # 必须和 Redis DaemonSet 的挂载路径一模一样！
+      type: DirectoryOrCreate

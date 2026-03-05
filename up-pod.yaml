@@ -7,7 +7,7 @@ metadata:
 spec:
   containers:
   - name: simulator
-    image: ran-up-simulator:v1.1
+    image: ran-up-simulator:v1.2
     imagePullPolicy: Never # 强制使用我们刚才打的本地镜像！
     volumeMounts:
     - name: sock-dir

@@ -1,0 +1,43 @@
+# UP Stateful Deployment — 有状态对比实验
+# 与 up-deployment.yaml 关键区别:
+#   - 使用 ran-up-stateful:v1.0 镜像（无 Redis 挂载）
+#   - 标签 app: ran-up-stateful，使用独立 Service
+#   - 可配置 STATEFUL_RECOVERY_DELAY 模拟 CP 信令延迟
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ran-up-stateful
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ran-up-stateful
+  template:
+    metadata:
+      labels:
+        app: ran-up-stateful
+    spec:
+      containers:
+      - name: simulator
+        image: ran-up-stateful:v1.0
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 9090
+          protocol: UDP
+          name: data-plane
+        env:
+        - name: STATEFUL_RECOVERY_DELAY
+          value: "2.0"   # 模拟 CP 信令往返延迟(秒)，可调整
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: up-stateful-service
+spec:
+  selector:
+    app: ran-up-stateful
+  ports:
+  - port: 9090
+    targetPort: 9090
+    protocol: UDP
+    name: data-plane

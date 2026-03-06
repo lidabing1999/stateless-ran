@@ -1,0 +1,15 @@
+# UP Service — 云原生网关魔法
+# UE 始终通过此 Service 发包（ClusterIP:9090），不感知 UP Pod 的生死
+# 当旧 UP 挂掉、新 UP 拉起时，K8s 自动将流量路由给新 Pod
+apiVersion: v1
+kind: Service
+metadata:
+  name: up-service
+spec:
+  selector:
+    app: ran-up
+  ports:
+  - port: 9090
+    targetPort: 9090
+    protocol: UDP
+    name: data-plane

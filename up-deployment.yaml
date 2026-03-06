@@ -1,0 +1,33 @@
+# UP Simulator — Deployment (无状态数据面)
+# 使用 Deployment 而非 Pod：Pod 被 delete 后 Deployment Controller 自动重建新 Pod
+# 这是 "无状态自愈" 的 K8s 基础！
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ran-up
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ran-up
+  template:
+    metadata:
+      labels:
+        app: ran-up
+    spec:
+      containers:
+      - name: simulator
+        image: ran-up-simulator:v2.0
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 9090
+          protocol: UDP
+          name: data-plane
+        volumeMounts:
+        - name: sock-dir
+          mountPath: /app/redis-sock
+      volumes:
+      - name: sock-dir
+        hostPath:
+          path: /var/run/redis-shared
+          type: DirectoryOrCreate

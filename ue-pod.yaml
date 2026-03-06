@@ -1,0 +1,22 @@
+# UE Simulator — Pod
+# 模拟手机终端：先向 CP 建立 PDU Session，然后向 UP Service 高速发送 UDP 数据
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ran-ue-instance
+  labels:
+    app: ran-ue
+spec:
+  containers:
+  - name: ue-simulator
+    image: ran-ue-simulator:v1.0
+    imagePullPolicy: Never
+    env:
+    - name: UE_ID
+      value: "UE_10086"
+    - name: CP_URL
+      value: "http://cp-service:8080"
+    - name: PACKET_RATE
+      value: "1000"
+    - name: PAYLOAD_SIZE
+      value: "64"

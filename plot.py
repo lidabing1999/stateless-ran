@@ -343,7 +343,7 @@ def main():
         print(f"[Plot] Read-Through recovery: {rec_ms:.1f}ms")
 
     print(f"[Plot] Generating figures in: {output_dir}")
-
+    print("hello")
     fig_throughput_timeline(up_data, ue_data, output_dir, crash_time)
     fig_latency_timeline(up_data, output_dir, crash_time)
     fig_session_continuity(ue_data, output_dir)
